@@ -1,26 +1,224 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fff1e6;
+  --foreground: #4a2e2a;
+  --primary: #ec4899;
+  --primary-foreground: #ffffff;
+  --accent-light: #fbcee8;
+  --accent-dark: #be185d;
+  --card: #ffffff;
+  --muted: #785651;
+  --line: #e8bdb6;
+  --error: #ba1a1a;
+  --error-soft: #ffdad6;
+  --status-pending-bg: #fef3c7;
+  --status-pending-text: #92400e;
+  --status-accepted-bg: #dbeafe;
+  --status-accepted-text: #1e40af;
+  --status-dispatched-bg: #dcfce7;
+  --status-dispatched-text: #166534;
+  --status-cancelled-bg: #f3f4f6;
+  --status-cancelled-text: #374151;
 }
 
 @theme inline {
+  /* Project tokens (AGENTS.md) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent-light: var(--accent-light);
+  --color-accent-dark: var(--accent-dark);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-pending-text: var(--status-pending-text);
+  --color-status-accepted-bg: var(--status-accepted-bg);
+  --color-status-accepted-text: var(--status-accepted-text);
+  --color-status-dispatched-bg: var(--status-dispatched-bg);
+  --color-status-dispatched-text: var(--status-dispatched-text);
+  --color-status-cancelled-bg: var(--status-cancelled-bg);
+  --color-status-cancelled-text: var(--status-cancelled-text);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Design-system tokens used by the Stitch screens */
+  --color-surface: var(--background);
+  --color-on-surface: var(--foreground);
+  --color-surface-card: #ffffff;
+  --color-surface-tinted: #fceee3;
+  --color-on-surface-muted: #785651;
+  --color-brand-pink: #ec4899;
+  --color-brand-white: #ffffff;
+  --color-deep-pink: #be185d;
+  --color-on-primary: #ffffff;
+  --color-soft-pink: #fbcee8;
+  --color-on-soft-pink: #4a2e2a;
+  --color-outline: #e8bdb6;
+  --color-outline-strong: #caa29c;
+  --color-error-container: #ffdad6;
+
+  --text-display-lg: 52px;
+  --text-display-lg--line-height: 60px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--font-weight: 700;
+
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title-md: 17px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 26px;
+  --text-body-lg--font-weight: 400;
+
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 600;
+  --text-label-sm--letter-spacing: 0.25px;
+
+  --text-body-md: 15px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--font-weight: 400;
+
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+
+  --font-sans: var(--font-poppins);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent-light);
+  color: var(--accent-dark);
+}
+
+@keyframes donut-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes donut-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes progress-sweep {
+  0% { transform: scaleX(0.18); }
+  50% { transform: scaleX(0.76); }
+  100% { transform: scaleX(0.95); }
+}
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.animate-donut-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: donut-spin 7s linear infinite;
+}
+
+.animate-donut-bob {
+  animation: donut-bob 2.8s ease-in-out infinite;
+}
+
+.animate-progress-sweep {
+  transform-origin: left center;
+  animation: progress-sweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+}
+
+.animate-dot-1 {
+  animation: dot-pulse 1.4s ease-in-out infinite;
+}
+
+.animate-dot-2 {
+  animation: dot-pulse 1.4s ease-in-out 0.2s infinite;
+}
+
+.animate-dot-3 {
+  animation: dot-pulse 1.4s ease-in-out 0.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-donut-spin,
+  .animate-donut-bob,
+  .animate-progress-sweep,
+  .animate-dot-1,
+  .animate-dot-2,
+  .animate-dot-3 {
+    animation: none;
+  }
+
+  .animate-progress-sweep {
+    transform: scaleX(0.72);
+  }
+}
+
+@keyframes cta-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.animate-cta-pulse {
+  animation: cta-pulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cta-pulse {
+    animation: none;
+  }
 }
