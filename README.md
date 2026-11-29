@@ -1,14 +1,46 @@
-# Sweet Licks
+<div align="center">
+  <img src="public/images/auth/logo.png" alt="Sweet Licks Bakery" width="420" />
+  <h1>Sweet Licks</h1>
+  <p>Bakery favorites, ready to order.</p>
+</div>
 
-Sweet Licks is a Next.js bakery storefront with a PostgreSQL database on Neon. The app uses the Next.js App Router, Route Handlers, Drizzle ORM, and Vercel-compatible server rendering.
+Sweet Licks is an online bakery storefront for browsing cakes, cupcakes, sweet tea, and donuts. Customers can build a cart, place an order, send payment manually through PayPal, and follow order status. Admins can confirm orders and review customer messages.
 
-## Requirements
+<div align="center">
+  <img src="public/images/products/burnt-basque-cheescake.jpg" alt="Burnt Basque Cheesecake" width="190" />
+  <img src="public/images/products/brown-sugar-boba-cupcake.jpg" alt="Brown Sugar Boba Cupcake" width="190" />
+  <img src="public/images/products/biscoff-cream-filled-donut.jpg" alt="Biscoff Cream-Filled Donut" width="190" />
+  <img src="public/images/products/brown-sugar-boba-milk-tea.jpg" alt="Brown Sugar Boba Milk Tea" width="190" />
+</div>
+
+## What the app does
+
+- **Browse the menu:** view products by category and add available treats to a persistent cart.
+- **Place orders:** sign in, confirm delivery details, and submit an order priced from the current catalog.
+- **Track orders:** view order history, payment instructions, and status updates.
+- **Contact the bakery:** send a message without needing an account.
+- **Manage orders:** admins can review orders, update their status, and read contact messages.
+
+Payment is a manual PayPal flow. There is no payment gateway, product editor, or email notification service.
+
+## Built with
+
+- Next.js App Router, React, and TypeScript
+- Tailwind CSS and Framer Motion
+- Neon PostgreSQL with Drizzle ORM
+- Zustand for the persisted cart
+- `jose` for signed sessions and `bcryptjs` for password hashing
+- Vercel for hosting and Preview deployments
+
+## Run locally
+
+### Requirements
 
 - Node.js 20.9 or newer
 - npm
-- A dedicated Neon database or branch for testing
+- A Neon database or branch reserved for development/testing
 
-## Local setup
+### Setup
 
 1. Install the locked dependencies:
 
@@ -16,22 +48,27 @@ Sweet Licks is a Next.js bakery storefront with a PostgreSQL database on Neon. T
    npm ci
    ```
 
-2. Create `.env.local` from `.env.example`, then fill in the values. Keep `.env.local` private and never commit it.
+2. Create `.env.local` from `.env.example` if it does not already exist. Preserve an existing `.env.local` unless you intentionally want to change the database it targets. Keep the file private and never commit it.
 
-   - `DATABASE_URL`: Neon connection string for the isolated test database.
-   - `JWT_SECRET`: random secret with at least 32 characters. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
+   - `DATABASE_URL`: Neon connection string for a test database.
+   - `JWT_SECRET`: unique random secret of at least 32 characters. Generate one with:
+
+     ```bash
+     node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+     ```
+
    - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: required only when running the seed script. Use unique test credentials.
 
-3. Apply the current Drizzle schema to the empty test database and seed products plus the admin account:
+3. Apply the schema and seed the catalog plus admin account:
 
    ```bash
    npm run db:push
    npm run db:seed
    ```
 
-   `db:seed` updates the catalog and admin account when they already exist. Running it resets the admin password to `ADMIN_PASSWORD`; do not run it against a database whose admin credentials should be preserved.
+   Seeding updates existing catalog entries and resets the seeded admin password to `ADMIN_PASSWORD`. Only run it against a database where that is intended.
 
-4. Run checks and start the development server:
+4. Run checks, build, and start the development server:
 
    ```bash
    npm run check
@@ -39,46 +76,50 @@ Sweet Licks is a Next.js bakery storefront with a PostgreSQL database on Neon. T
    npm run dev
    ```
 
-## Vercel Preview deployment
+   Visit [http://localhost:3000](http://localhost:3000).
 
-Use Preview deployments for testing. Do not point test deployments at a production database.
+## Test on Vercel
 
-1. Create a separate, empty Neon project or branch for Preview testing. Do not use a branch containing production customer or order data.
-2. Import this Git repository into Vercel. Keep the project root at the repository root and use the detected Next.js framework settings:
+Use a **Preview deployment** and a separate, empty Neon test database. Do not connect test deployments to production data.
+
+1. Import the Git repository into Vercel. Keep the project root at the repository root and use the detected Next.js settings:
    - Install command: `npm ci`
    - Build command: `npm run build`
-   - Output directory: leave the Next.js default
-   - Node.js version: 20.9 or newer
-3. In the Vercel project settings, add `DATABASE_URL` and `JWT_SECRET` to the **Preview** environment only. Use the test Neon connection string and a unique random JWT secret. These values are server-only; do not prefix them with `NEXT_PUBLIC_`.
-4. Before testing sign-in or ordering, make a separate local env file for the Preview database so setup commands cannot accidentally target the database in `.env.local`:
+   - Output directory: Next.js default
+   - Node.js: 20.9 or newer
+2. Set `DATABASE_URL` and `JWT_SECRET` in Vercel's **Preview** environment only. Use the test database URL and a unique random secret. Never use a `NEXT_PUBLIC_` prefix for either value.
+3. Prepare a separate local environment file for the Preview database:
 
    ```powershell
    Copy-Item .env.example .env.preview.local
    ```
 
-   Put the isolated test database URL, a unique JWT secret, and unique test admin credentials in `.env.preview.local`. Apply the schema and seed with:
+   Fill it with the test database URL, a unique secret, and test admin credentials. Then create the schema and seed the test data:
 
    ```bash
    npm run db:push:preview
    npm run db:seed:preview
    ```
 
-   These commands use `.env.preview.local`; the ordinary `db:push` and `db:seed` commands use `.env.local`. The seed updates the admin password on every run. Admin credentials are not required as Vercel runtime variables after the account has been created.
-5. Push the test branch to the connected Git repository. Vercel will build and create a Preview URL. Check the build logs if the deployment fails.
-6. Smoke-test the Preview URL: browse the menu, create and sign into a test account, submit a test contact message, place a test order, and sign in to the seeded test admin account to review it.
+   Preview-specific commands read `.env.preview.local`; the ordinary database commands read `.env.local`. Admin credentials are needed for seeding but not for Vercel runtime after the admin account exists.
+4. Push the test branch to the Git repository connected to Vercel. Vercel will build and publish a Preview URL.
+5. Smoke-test the Preview URL: browse products, create and sign into a test customer account, send a contact message, place an order, and sign in as the test admin to review it.
 
-## Checks
+## Project checks
 
-- `npm run lint` runs ESLint.
-- `npm run typecheck` runs TypeScript without emitting files.
-- `npm run check` runs lint and typecheck.
-- `npm run build` creates the production build and runs Next.js build-time checks.
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript without emitting files |
+| `npm run check` | Run lint and typecheck |
+| `npm run build` | Create the optimized Next.js build |
 
 There is no automated end-to-end test suite configured yet.
 
-## Before accepting real customers or payments
+## Before taking real orders
 
-- The PayPal handle and account name in `src/data/payment-info.ts` are placeholders. The current checkout is a manual confirmation flow, not a payment integration; do not accept real payments until those details are deliberately configured and verified.
+- Replace the placeholder PayPal handle and account name in `src/data/payment-info.ts`, and verify the details before accepting payments.
 - Add and verify abuse protection for public sign-up, sign-in, and contact endpoints before exposing the app to untrusted traffic.
-- Use a separate production Neon database, set production-only `DATABASE_URL` and `JWT_SECRET` values in Vercel, and apply reviewed database migrations. `db:push` is intended for the isolated test database during early development, not as a production migration strategy.
-- Do not add `ADMIN_EMAIL` or `ADMIN_PASSWORD` to Vercel runtime settings unless there is a specific operational need. The seed script uses them only to create/update the database admin account.
+- Use a separate production database and production-only `DATABASE_URL` and `JWT_SECRET` values.
+- Apply reviewed database migrations in production. `db:push` is for early development/testing, not production schema management.
+- Keep `ADMIN_EMAIL` and `ADMIN_PASSWORD` out of Vercel runtime settings unless there is a specific operational need; they are used by the seed script to create or update the admin account.
