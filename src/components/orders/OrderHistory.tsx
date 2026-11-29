@@ -4,16 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { buttonClassName } from "@/components/ui/Button";
 import { PAYPAL_INFO } from "@/data/payment-info";
+import { formatUsd } from "@/lib/currency";
 import type { OrderHistoryEntry } from "@/lib/orders";
 
 type OrderHistoryProps = {
   orders: OrderHistoryEntry[];
 };
-
-const naira = new Intl.NumberFormat("en-NG", {
-  style: "currency",
-  currency: "NGN",
-});
 
 const STATUS_LABELS: Record<OrderHistoryEntry["status"], string> = {
   PENDING: "Pending",
@@ -81,7 +77,7 @@ function OrderDetail({ order }: { order: OrderHistoryEntry }) {
                 {item.quantity}x {item.name}
               </span>
               <span className="shrink-0 text-label-lg tabular-nums">
-                {naira.format((item.unitPriceKobo * item.quantity) / 100)}
+                {formatUsd(item.unitPriceCents * item.quantity)}
               </span>
             </li>
           ))}
@@ -89,7 +85,7 @@ function OrderDetail({ order }: { order: OrderHistoryEntry }) {
         <div className="flex items-center justify-between gap-4 border-t border-outline/40 pt-3">
           <span className="text-title-md text-on-surface">Total</span>
           <span className="text-headline-sm tabular-nums text-deep-pink">
-            {naira.format(order.totalKobo / 100)}
+            {formatUsd(order.totalCents)}
           </span>
         </div>
       </section>
@@ -120,7 +116,7 @@ function OrderDetail({ order }: { order: OrderHistoryEntry }) {
             <p className="text-body-sm text-on-surface">
               Send{" "}
               <strong className="tabular-nums">
-                {naira.format(order.totalKobo / 100)}
+                {formatUsd(order.totalCents)}
               </strong>{" "}
               via PayPal to <strong>{PAYPAL_INFO.handle}</strong>
               {PAYPAL_INFO.name ? (
@@ -221,7 +217,7 @@ export function OrderHistory({ orders }: OrderHistoryProps) {
                   </span>
                   <span className="flex items-center justify-between gap-3 pt-1">
                     <span className="text-title-md tabular-nums">
-                      {naira.format(order.totalKobo / 100)}
+                      {formatUsd(order.totalCents)}
                     </span>
                     <span className="text-label-sm text-deep-pink">
                       {isSelected ? "Viewing details" : "View details"}{" "}

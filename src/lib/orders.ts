@@ -34,7 +34,7 @@ export type OrderHistoryEntry = {
   id: string;
   referenceCode: string;
   status: "PENDING" | "ACCEPTED" | "DISPATCHED" | "CANCELLED";
-  totalKobo: number;
+  totalCents: number;
   createdAt: Date;
   deliveryName: string;
   deliveryPhone: string;
@@ -46,7 +46,7 @@ export type OrderHistoryEntry = {
     id: string;
     name: string;
     quantity: number;
-    unitPriceKobo: number;
+    unitPriceCents: number;
   }[];
 };
 
@@ -158,7 +158,7 @@ export async function createOrder(
     .select({
       id: products.id,
       name: products.name,
-      priceKobo: products.priceKobo,
+      priceCents: products.priceCents,
     })
     .from(products)
     .where(
@@ -180,20 +180,20 @@ export async function createOrder(
     return {
       productId: product.id,
       productNameSnapshot: product.name,
-      unitPriceKoboSnapshot: product.priceKobo,
+      unitPriceCentsSnapshot: product.priceCents,
       quantity: item.quantity,
     };
   });
 
-  const totalKobo = items.reduce(
-    (total, item) => total + item.unitPriceKoboSnapshot * item.quantity,
+  const totalCents = items.reduce(
+    (total, item) => total + item.unitPriceCentsSnapshot * item.quantity,
     0,
   );
 
   if (
-    !Number.isSafeInteger(totalKobo) ||
-    totalKobo < 1 ||
-    totalKobo > MAX_POSTGRES_INTEGER
+    !Number.isSafeInteger(totalCents) ||
+    totalCents < 1 ||
+    totalCents > MAX_POSTGRES_INTEGER
   ) {
     throw new InvalidOrderError("The order total is outside the supported range.");
   }
@@ -213,7 +213,7 @@ export async function createOrder(
       deliveryCity: delivery.city,
       deliveryState: delivery.state,
       deliveryNotes: delivery.notes || null,
-      totalKobo,
+      totalCents,
     }),
     db.insert(orderItems).values(
       items.map((item) => ({
@@ -226,7 +226,7 @@ export async function createOrder(
   return {
     id,
     referenceCode,
-    totalKobo,
+    totalCents,
     status: "PENDING",
   };
 }
@@ -239,7 +239,7 @@ export async function getOrderHistory(
       id: orders.id,
       referenceCode: orders.referenceCode,
       status: orders.status,
-      totalKobo: orders.totalKobo,
+      totalCents: orders.totalCents,
       createdAt: orders.createdAt,
       deliveryName: orders.deliveryName,
       deliveryPhone: orders.deliveryPhone,
@@ -263,7 +263,7 @@ export async function getOrderHistory(
       orderId: orderItems.orderId,
       name: orderItems.productNameSnapshot,
       quantity: orderItems.quantity,
-      unitPriceKobo: orderItems.unitPriceKoboSnapshot,
+      unitPriceCents: orderItems.unitPriceCentsSnapshot,
     })
     .from(orderItems)
     .where(inArray(orderItems.orderId, orderIds));
@@ -275,7 +275,7 @@ export async function getOrderHistory(
       id: item.id,
       name: item.name,
       quantity: item.quantity,
-      unitPriceKobo: item.unitPriceKobo,
+      unitPriceCents: item.unitPriceCents,
     });
     itemsByOrder.set(item.orderId, items);
   }
@@ -294,7 +294,7 @@ export async function getAdminOrders(): Promise<AdminOrder[]> {
       customerName: users.name,
       customerEmail: users.email,
       status: orders.status,
-      totalKobo: orders.totalKobo,
+      totalCents: orders.totalCents,
       createdAt: orders.createdAt,
     })
     .from(orders)
@@ -316,7 +316,7 @@ export async function updateAdminOrderStatus(
       id: orders.id,
       referenceCode: orders.referenceCode,
       status: orders.status,
-      totalKobo: orders.totalKobo,
+      totalCents: orders.totalCents,
       createdAt: orders.createdAt,
       userId: orders.userId,
     });
@@ -337,7 +337,7 @@ export async function updateAdminOrderStatus(
     customerName: customer?.name ?? "Unknown customer",
     customerEmail: customer?.email ?? "",
     status: order.status,
-    totalKobo: order.totalKobo,
+    totalCents: order.totalCents,
     createdAt: order.createdAt,
   };
 }

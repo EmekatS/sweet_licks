@@ -99,9 +99,8 @@ export function AccountProfile({
       if (!response.ok) {
         throw new Error("Sign out failed.");
       }
-
       router.replace("/sign-in");
-      router.refresh();
+      router.replace("/sign-in");
     } catch {
       setError("We could not sign you out. Please try again.");
       setSigningOut(false);

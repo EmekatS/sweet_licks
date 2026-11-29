@@ -14,10 +14,12 @@ import { ArrowRightIcon, BagIcon } from "@/components/ui/icons";
 import { Button, buttonClassName } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { PAYPAL_INFO } from "@/data/payment-info";
+import { formatUsd } from "@/lib/currency";
 import { getErrorMessage } from "@/lib/http";
+import { getProductImagePath } from "@/lib/product-images";
+import { primeProducts } from "@/lib/use-products";
 import { useCartStore } from "@/store/cart";
 import type {
-  Category,
   CreatedOrder,
   DeliveryDetails,
   MenuProduct,
@@ -25,45 +27,14 @@ import type {
 
 type CheckoutFlowProps = {
   customer: Pick<DeliveryDetails, "name" | "phone">;
+  initialProducts: MenuProduct[];
 };
 
 type OrderPayload = {
   order: CreatedOrder;
 };
 
-const CATEGORY_IMAGES: Record<Category, string> = {
-  CAKE: "/images/home/cakes.png",
-  CUPCAKE: "/images/home/cupcakes.png",
-  SWEET_TEA: "/images/home/sweet-tea.png",
-  DONUT: "/images/home/donuts.png",
-};
-
 const STEPS = ["Summary", "Delivery", "PayPal"];
-
-const naira = new Intl.NumberFormat("en-NG", {
-  style: "currency",
-  currency: "NGN",
-});
-
-function isMenuProduct(value: unknown): value is MenuProduct {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const product = value as Record<string, unknown>;
-
-  return (
-    typeof product.id === "string" &&
-    typeof product.name === "string" &&
-    (typeof product.description === "string" || product.description === null) &&
-    (product.category === "CAKE" ||
-      product.category === "CUPCAKE" ||
-      product.category === "SWEET_TEA" ||
-      product.category === "DONUT") &&
-    typeof product.priceKobo === "number" &&
-    (typeof product.imagePath === "string" || product.imagePath === null)
-  );
-}
 
 function isCreatedOrder(value: unknown): value is OrderPayload {
   if (typeof value !== "object" || value === null || !("order" in value)) {
@@ -80,26 +51,21 @@ function isCreatedOrder(value: unknown): value is OrderPayload {
   return (
     typeof record.id === "string" &&
     typeof record.referenceCode === "string" &&
-    typeof record.totalKobo === "number" &&
+    typeof record.totalCents === "number" &&
     record.status === "PENDING"
   );
 }
 
-function getImagePath(product: MenuProduct): string {
-  return product.imagePath?.startsWith("/")
-    ? product.imagePath
-    : CATEGORY_IMAGES[product.category];
-}
-
-export function CheckoutFlow({ customer }: CheckoutFlowProps) {
+export function CheckoutFlow({
+  customer,
+  initialProducts,
+}: CheckoutFlowProps) {
   const reduceMotion = useReducedMotion();
   const items = useCartStore((state) => state.items);
   const setQuantity = useCartStore((state) => state.setQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
   const clearCart = useCartStore((state) => state.clear);
-  const [products, setProducts] = useState<MenuProduct[]>([]);
-  const [loadingProducts, setLoadingProducts] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const products = initialProducts;
   const [step, setStep] = useState(1);
   const [delivery, setDelivery] = useState<DeliveryDetails>({
     name: customer.name,
@@ -118,53 +84,14 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
   const placedOrderRef = useRef(false);
 
   useEffect(() => {
-    let active = true;
-
-    async function loadProducts() {
-      try {
-        const response = await fetch("/api/products");
-        const payload: unknown = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            getErrorMessage(payload, "We could not load your cart items."),
-          );
-        }
-
-        if (!Array.isArray(payload) || !payload.every(isMenuProduct)) {
-          throw new Error("The menu response was not in the expected format.");
-        }
-
-        if (active) {
-          setProducts(payload);
-        }
-      } catch (error) {
-        if (active) {
-          setLoadError(
-            error instanceof Error
-              ? error.message
-              : "We could not load your cart items.",
-          );
-        }
-      } finally {
-        if (active) {
-          setLoadingProducts(false);
-        }
-      }
-    }
-
-    void loadProducts();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
     if (placedOrderRef.current && confirmed) {
       clearCart();
     }
   }, [clearCart, confirmed]);
+
+  useEffect(() => {
+    primeProducts(initialProducts);
+  }, [initialProducts]);
 
   const orderItems = useMemo(
     () =>
@@ -176,8 +103,8 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
   );
   const unavailableCount = items.length - orderItems.length;
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
-  const totalKobo = orderItems.reduce(
-    (total, item) => total + item.product.priceKobo * item.quantity,
+  const totalCents = orderItems.reduce(
+    (total, item) => total + item.product.priceCents * item.quantity,
     0,
   );
   const paypalNeedsSetup =
@@ -380,15 +307,7 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
               </span>
             </div>
 
-            {loadingProducts ? (
-              <p role="status" className="py-8 text-center text-body-md text-on-surface-muted">
-                Fetching today’s treats…
-              </p>
-            ) : loadError ? (
-              <div role="alert" className="rounded-lg bg-error-soft p-4 text-body-sm text-error">
-                {loadError}
-              </div>
-            ) : items.length === 0 ? (
+            {items.length === 0 ? (
               <div className="flex flex-col items-center gap-4 py-8 text-center">
                 <BagIcon className="h-9 w-9 text-deep-pink" />
                 <p className="text-body-md text-on-surface-muted">
@@ -434,7 +353,7 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
                       className="flex items-center gap-3 py-3"
                     >
                       <Image
-                        src={getImagePath(item.product)}
+                        src={getProductImagePath(item.product)}
                         alt={item.product.name}
                         width={48}
                         height={48}
@@ -449,9 +368,7 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
                         </p>
                       </div>
                       <span className="shrink-0 text-label-lg tabular-nums text-on-surface">
-                        {naira.format(
-                          (item.product.priceKobo * item.quantity) / 100,
-                        )}
+                        {formatUsd(item.product.priceCents * item.quantity)}
                       </span>
                       <div className="flex shrink-0 items-center gap-1">
                         <button
@@ -491,13 +408,13 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
                   <div className="flex items-center justify-between text-body-md text-on-surface-muted">
                     <span>Subtotal</span>
                     <span className="tabular-nums">
-                      {naira.format(totalKobo / 100)}
+                      {formatUsd(totalCents)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-outline/30 pt-2">
                     <span className="text-headline-sm text-on-surface">Total</span>
                     <span className="text-headline-md tabular-nums text-deep-pink">
-                      {naira.format(totalKobo / 100)}
+                      {formatUsd(totalCents)}
                     </span>
                   </div>
                 </div>
@@ -506,8 +423,6 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
                   <Button
                     className="w-full sm:w-auto"
                     disabled={
-                      loadingProducts ||
-                      Boolean(loadError) ||
                       items.length === 0 ||
                       unavailableCount > 0
                     }
@@ -685,7 +600,7 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
                 3. PayPal Account
               </h2>
               <span className="text-title-md tabular-nums text-deep-pink">
-                {naira.format(order.totalKobo / 100)}
+                {formatUsd(order.totalCents)}
               </span>
             </div>
 
@@ -702,7 +617,7 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
             <p className="text-pretty text-body-md text-on-surface">
               Send your order total of{" "}
               <strong className="tabular-nums text-deep-pink">
-                {naira.format(order.totalKobo / 100)}
+                {formatUsd(order.totalCents)}
               </strong>{" "}
               via PayPal to the account below. Include your order reference in
               the payment note so the bakery can match your transfer.
@@ -745,7 +660,7 @@ export function CheckoutFlow({ customer }: CheckoutFlowProps) {
               <span className="text-body-sm text-on-surface">
                 I have sent{" "}
                 <strong className="tabular-nums">
-                  {naira.format(order.totalKobo / 100)}
+                  {formatUsd(order.totalCents)}
                 </strong>{" "}
                 to <strong>{PAYPAL_INFO.handle}</strong> with reference code{" "}
                 <strong className="font-mono">{order.referenceCode}</strong>.

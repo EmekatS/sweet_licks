@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatUsd } from "@/lib/currency";
 import type { AdminOrder, ContactSubmission } from "@/types";
 
 const TOPIC_LABELS: Record<string, string> = {
@@ -151,7 +152,7 @@ export function AdminDashboard({
                   <tr key={order.id} className="transition-colors hover:bg-surface-tinted/50">
                     <td className="px-4 py-3 text-body-md">{order.customerName}</td>
                     <td className="px-4 py-3 font-mono text-body-sm text-deep-pink">{order.referenceCode}</td>
-                    <td className="px-4 py-3 text-body-md tabular-nums">{new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(order.totalKobo / 100)}</td>
+                    <td className="px-4 py-3 text-body-md tabular-nums">{formatUsd(order.totalCents)}</td>
                     <td className="px-4 py-3"><span className={`inline-flex rounded-lg px-2.5 py-1 text-label-sm ${STATUS_STYLES[order.status]}`}>{STATUS_LABELS[order.status]}</span></td>
                     <td className="px-4 py-3 text-right">
                       {order.status === "PENDING" ? (

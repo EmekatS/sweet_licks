@@ -4,14 +4,12 @@ import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { formatUsd } from "@/lib/currency";
+import {
+  getCategoryImagePath,
+  getProductImagePath,
+} from "@/lib/product-images";
 import type { MenuProduct } from "@/types";
-
-const CATEGORY_IMAGES: Record<MenuProduct["category"], string> = {
-  CAKE: "/images/home/cakes.png",
-  CUPCAKE: "/images/home/cupcakes.png",
-  SWEET_TEA: "/images/home/sweet-tea.png",
-  DONUT: "/images/home/donuts.png",
-};
 
 const CATEGORY_LABELS: Record<MenuProduct["category"], string> = {
   CAKE: "Cakes",
@@ -20,12 +18,6 @@ const CATEGORY_LABELS: Record<MenuProduct["category"], string> = {
   DONUT: "Donuts",
 };
 
-const naira = new Intl.NumberFormat("en-NG", {
-  style: "currency",
-  currency: "NGN",
-  maximumFractionDigits: 2,
-});
-
 type ProductCardProps = {
   product: MenuProduct;
   onAdd: (product: MenuProduct, quantity: number) => void;
@@ -33,8 +25,8 @@ type ProductCardProps = {
 
 export function ProductCard({ product, onAdd }: ProductCardProps) {
   const [quantity, setQuantity] = useState(1);
-  const [imagePath, setImagePath] = useState(
-    product.imagePath?.startsWith("/") ? product.imagePath : CATEGORY_IMAGES[product.category],
+  const [imagePath, setImagePath] = useState(() =>
+    getProductImagePath(product),
   );
 
   return (
@@ -46,7 +38,7 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
           fill
           sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
           className="object-cover transition-transform duration-300 group-hover:scale-105"
-          onError={() => setImagePath(CATEGORY_IMAGES[product.category])}
+          onError={() => setImagePath(getCategoryImagePath(product.category))}
         />
         <span className="absolute left-2.5 top-2.5 rounded-md border border-outline/40 bg-surface-card/95 px-2.5 py-1 text-label-sm text-on-surface shadow-sm">
           {CATEGORY_LABELS[product.category]}
@@ -56,7 +48,7 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
       <div className="flex flex-1 flex-col gap-1">
         <h2 className="text-title-md text-on-surface">{product.name}</h2>
         <span className="text-label-lg tabular-nums text-deep-pink">
-          {naira.format(product.priceKobo / 100)}
+          {formatUsd(product.priceCents)}
         </span>
         {product.description ? (
           <p className="mt-1 text-pretty text-body-sm text-on-surface-muted">
@@ -74,7 +66,7 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
             onClick={() => setQuantity((current) => Math.max(1, current - 1))}
             className="inline-flex h-8 w-8 items-center justify-center rounded-md text-lg text-on-surface transition-colors hover:bg-soft-pink hover:text-deep-pink disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <span aria-hidden="true">−</span>
+            <span aria-hidden="true">{"\u2212"}</span>
           </button>
           <span className="w-5 text-center text-label-sm tabular-nums" aria-live="polite">
             {quantity}
@@ -95,7 +87,7 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
             setQuantity(1);
           }}
         >
-          Add to Cart
+          Add
           <ArrowRightIcon className="h-4 w-4" />
         </Button>
       </footer>

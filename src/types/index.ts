@@ -9,7 +9,7 @@ export type MenuProduct = {
   name: string;
   description: string | null;
   category: Category;
-  priceKobo: number;
+  priceCents: number;
   imagePath: string | null;
 };
 
@@ -30,7 +30,7 @@ export type CreateOrderInput = {
 export type CreatedOrder = {
   id: string;
   referenceCode: string;
-  totalKobo: number;
+  totalCents: number;
   status: OrderStatus;
 };
 
@@ -89,6 +89,6 @@ export type AdminOrder = {
   customerName: string;
   customerEmail: string;
   status: OrderStatus;
-  totalKobo: number;
+  totalCents: number;
   createdAt: Date;
 };

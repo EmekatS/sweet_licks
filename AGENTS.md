@@ -232,7 +232,7 @@ export const products = pgTable("products", {
   name: varchar("name", { length: 150 }).notNull(),
   description: text("description"),
   category: categoryEnum("category").notNull(),
-  priceKobo: integer("price_kobo").notNull(), // smallest currency unit — avoids float rounding bugs
+  priceCents: integer("price_cents").notNull(), // USD cents — avoids float rounding bugs
   imagePath: varchar("image_path", { length: 500 }),
   isAvailable: boolean("is_available").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -251,7 +251,7 @@ export const orders = pgTable("orders", {
   deliveryCity: varchar("delivery_city", { length: 100 }).notNull(),
   deliveryState: varchar("delivery_state", { length: 100 }).notNull(),
   deliveryNotes: text("delivery_notes"),
-  totalKobo: integer("total_kobo").notNull(),
+  totalCents: integer("total_cents").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -261,7 +261,7 @@ export const orderItems = pgTable("order_items", {
   orderId: uuid("order_id").notNull().references(() => orders.id),
   productId: uuid("product_id").notNull().references(() => products.id),
   productNameSnapshot: varchar("product_name_snapshot", { length: 150 }).notNull(),
-  unitPriceKoboSnapshot: integer("unit_price_kobo_snapshot").notNull(),
+  unitPriceCentsSnapshot: integer("unit_price_cents_snapshot").notNull(),
   quantity: integer("quantity").notNull(),
 });
 
@@ -276,7 +276,7 @@ export const contactSubmissions = pgTable("contact_submissions", {
 });
 ```
 
-`priceKobo` assumes Naira; rename it if a different currency applies. The point is storing an integer in the smallest unit, not a decimal.
+All prices and totals are denominated in USD and stored as integer cents.
 
 ---
 
@@ -457,6 +457,7 @@ Fix all errors before finishing.
 
 - **Middleware and JWTs**: Next.js Middleware runs on the Edge runtime. `jsonwebtoken` and native `bcrypt` can fail or misbehave there. Use `jose` to verify the session cookie inside `middleware.ts`; keep `bcryptjs` confined to the sign-up/sign-in Route Handlers, which run in the Node.js runtime.
 - **Prices as decimals**: don't store money as `float`/`decimal` and do arithmetic on it directly — rounding errors creep in. Store integers in the smallest currency unit, as the schema above does.
+- **Currency**: display and charge all product and order amounts in USD. Store amounts as integer cents.
 - **Trusting the client for money**: never take a total or unit price from the request body when creating an order. Recompute it server-side from the current product prices every time.
 - **`NEXT_PUBLIC_*` leaks everything**: `JWT_SECRET` and `DATABASE_URL` must never get that prefix. Static, non-secret display content (like the PayPal info) doesn't need to be an env var at all — a plain constants file avoids the question entirely.
 - **Hand-editing the Neon database**: if `drizzle-kit push` reports drift after someone edited a table directly in the Neon console, fix `schema.ts` and push again rather than patching the database by hand.

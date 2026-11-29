@@ -1,17 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BagIcon, SearchIcon } from "@/components/ui/icons";
-import { getErrorMessage } from "@/lib/http";
+import { primeProducts } from "@/lib/use-products";
+import { useCartDrawerStore } from "@/store/cart-drawer";
 import {
   selectItemCount,
   useCartStore,
@@ -37,82 +30,27 @@ const categoryLabels: Record<Category, string> = {
   DONUT: "donuts",
 };
 
-function isMenuProduct(value: unknown): value is MenuProduct {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const product = value as Record<string, unknown>;
-
-  return (
-    typeof product.id === "string" &&
-    typeof product.name === "string" &&
-    (typeof product.description === "string" || product.description === null) &&
-    CATEGORY_FILTERS.some((filter) => filter.value === product.category) &&
-    typeof product.priceKobo === "number" &&
-    (typeof product.imagePath === "string" || product.imagePath === null)
-  );
-}
-
 type MenuCatalogProps = {
   initialCategory: Category | null;
+  initialProducts: MenuProduct[];
 };
 
-export function MenuCatalog({ initialCategory }: MenuCatalogProps) {
-  const router = useRouter();
+export function MenuCatalog({
+  initialCategory,
+  initialProducts,
+}: MenuCatalogProps) {
   const reduceMotion = useReducedMotion();
-  const [products, setProducts] = useState<MenuProduct[]>([]);
+  const products = initialProducts;
   const [category, setCategory] = useState(initialCategory);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const itemCount = useCartStore(selectItemCount);
   const addItem = useCartStore((state) => state.addItem);
+  const openCart = useCartDrawerStore((state) => state.open);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    let active = true;
-
-    async function loadProducts() {
-      try {
-        const response = await fetch("/api/products");
-        const payload: unknown = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            getErrorMessage(payload, "We could not load the bakery menu."),
-          );
-        }
-
-        if (!Array.isArray(payload) || !payload.every(isMenuProduct)) {
-          throw new Error("The bakery menu response was not in the expected format.");
-        }
-
-        if (active) {
-          setProducts(payload);
-          setError(null);
-        }
-      } catch (loadError) {
-        if (active) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : "We could not load the bakery menu. Please try again.",
-          );
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadProducts();
-
-    return () => {
-      active = false;
-    };
-  }, []);
+    primeProducts(initialProducts);
+  }, [initialProducts]);
 
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -129,14 +67,11 @@ export function MenuCatalog({ initialCategory }: MenuCatalogProps) {
     });
   }, [category, products, search]);
 
-  const handleCategoryChange = useCallback(
-    (nextCategory: Category | null) => {
-      setCategory(nextCategory);
-      const query = nextCategory ? `?category=${nextCategory}` : "";
-      router.replace(`/menu${query}`, { scroll: false });
-    },
-    [router],
-  );
+  function handleCategoryChange(nextCategory: Category | null) {
+    setCategory(nextCategory);
+    const query = nextCategory ? `?category=${nextCategory}` : "";
+    window.history.replaceState(null, "", `/menu${query}`);
+  }
 
   function handleAdd(product: MenuProduct, quantity: number) {
     addItem(product.id, quantity);
@@ -147,14 +82,14 @@ export function MenuCatalog({ initialCategory }: MenuCatalogProps) {
       <div className="mx-auto w-full max-w-6xl px-6 pb-28 pt-12">
         <header className="mx-auto mb-10 flex max-w-2xl flex-col items-center gap-3 text-center">
           <span className="rounded-lg bg-soft-pink px-3 py-1 text-label-sm uppercase tracking-wider text-on-soft-pink">
-            Freshly Baked Daily · Doorstep Delivery
+            Freshly Baked Daily {"\u00b7"} Doorstep Delivery
           </span>
           <h1 className="text-balance text-headline-lg-mobile text-on-surface md:text-display-lg">
             Our Bakery Menu
           </h1>
           <p className="text-pretty text-body-lg text-on-surface-muted">
             Small-batch layer cakes, swirled cupcakes, brioche donuts, and
-            chilled sweet tea—crafted every morning.
+            chilled sweet tea{"\u2014"}crafted every morning.
           </p>
         </header>
 
@@ -199,32 +134,10 @@ export function MenuCatalog({ initialCategory }: MenuCatalogProps) {
           </label>
         </div>
 
-        {loading ? (
-          <p role="status" className="py-16 text-center text-body-md text-on-surface-muted">
-            Bringing the fresh menu out of the oven…
-          </p>
-        ) : error ? (
-          <div
-            role="alert"
-            className="rounded-xl border border-error/30 bg-surface-card p-8 text-center"
-          >
-            <h2 className="text-headline-sm text-on-surface">
-              The menu could not load
-            </h2>
-            <p className="mt-2 text-body-sm text-on-surface-muted">{error}</p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="mt-5 min-h-11 rounded-lg bg-primary px-5 text-label-lg text-on-primary transition-colors hover:bg-brand-pink"
-            >
-              Reload the menu
-            </button>
-          </div>
-        ) : (
-          <motion.div
-            layout
-            className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4"
-          >
+        <motion.div
+          layout
+          className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4"
+        >
             <AnimatePresence mode="popLayout" initial={false}>
               {filteredProducts.map((product) => (
                 <motion.div
@@ -247,12 +160,12 @@ export function MenuCatalog({ initialCategory }: MenuCatalogProps) {
                   {products.length === 0
                     ? "The menu is being prepared"
                     : search.trim()
-                      ? `No treats match “${search.trim()}”`
+                      ? `No treats match \u201c${search.trim()}\u201d`
                       : `No ${category ? categoryLabels[category] : "treats"} are available yet`}
                 </h2>
                 <p className="mt-2 text-body-sm text-on-surface-muted">
                   {products.length === 0
-                    ? "Please check back soon for the bakery’s fresh picks."
+                    ? "Please check back soon for the bakery\u2019s fresh picks."
                     : search.trim()
                       ? "Try another search or choose a different category."
                       : "Choose another category to see more freshly baked picks."}
@@ -280,13 +193,13 @@ export function MenuCatalog({ initialCategory }: MenuCatalogProps) {
                 Browse all treats
               </button>
             ) : null}
-          </motion.div>
-        )}
+        </motion.div>
       </div>
 
-      <Link
-        href="/checkout"
-        aria-label={`Go to checkout with ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
+      <button
+        type="button"
+        onClick={openCart}
+        aria-label={`Open cart with ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
         className="fixed bottom-6 right-6 z-30 inline-flex min-h-12 items-center gap-3 rounded-xl bg-primary px-5 py-3.5 text-on-primary shadow-xl transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-brand-pink active:scale-95"
       >
         <BagIcon className="h-[22px] w-[22px]" />
@@ -294,7 +207,7 @@ export function MenuCatalog({ initialCategory }: MenuCatalogProps) {
         <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-surface-card px-2 text-label-sm tabular-nums text-deep-pink">
           {itemCount}
         </span>
-      </Link>
+      </button>
     </>
   );
 }

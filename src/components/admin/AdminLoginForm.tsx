@@ -48,9 +48,8 @@ export function AdminLoginForm() {
         setError("This account does not have staff access.");
         return;
       }
-
       router.replace("/admin");
-      router.refresh();
+      router.replace("/admin");
     } catch {
       setError("We could not reach the bakery. Please try again.");
     } finally {

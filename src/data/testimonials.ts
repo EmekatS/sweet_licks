@@ -8,7 +8,7 @@ export type Testimonial = {
 export const TESTIMONIALS: Testimonial[] = [
   {
     quote:
-      "“Ordered the Strawberry Shortcake and a pitcher of peach sweet tea for my sister’s brunch—it arrived still chilled and tasted like it came straight out of the oven.”",
+      "“The peach sweet tea was a hit at my sister’s brunch—perfectly chilled and gone before the afternoon was over.”",
     author: "Claire Bennett",
     avatar: "/images/home/avatar-claire.png",
   },

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { CheckoutFlow } from "@/components/checkout/CheckoutFlow";
 import { Navbar } from "@/components/layout/Navbar";
+import { getAvailableProducts } from "@/lib/products";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -16,9 +17,11 @@ async function CheckoutContent() {
   if (!user) {
     redirect("/sign-in?next=%2Fcheckout");
   }
+  const products = await getAvailableProducts();
 
   return (
     <CheckoutFlow
+      initialProducts={products}
       customer={{
         name: user.name,
         phone: user.phone,
@@ -33,7 +36,7 @@ function CheckoutFallback() {
       role="status"
       className="mx-auto w-full max-w-3xl px-6 py-16 text-center text-body-md text-on-surface-muted"
     >
-      Preparing your checkout…
+      Preparing your checkout{"\u2026"}
     </p>
   );
 }

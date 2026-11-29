@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { MenuCatalog } from "@/components/menu/MenuCatalog";
+import { getAvailableProducts } from "@/lib/products";
 import type { Category } from "@/types";
 
 export const metadata: Metadata = {
@@ -37,8 +38,14 @@ async function MenuContent({
   searchParams: Promise<{ category?: string | string[] }>;
 }) {
   const { category } = await searchParams;
+  const products = await getAvailableProducts();
 
-  return <MenuCatalog initialCategory={getCategory(category)} />;
+  return (
+    <MenuCatalog
+      initialCategory={getCategory(category)}
+      initialProducts={products}
+    />
+  );
 }
 
 function MenuFallback() {
@@ -47,7 +54,7 @@ function MenuFallback() {
       role="status"
       className="mx-auto w-full max-w-6xl px-6 py-16 text-center text-body-md text-on-surface-muted"
     >
-      Bringing the fresh menu out of the oven…
+      Bringing the fresh menu out of the oven{"\u2026"}
     </p>
   );
 }

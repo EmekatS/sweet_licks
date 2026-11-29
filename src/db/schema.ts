@@ -49,7 +49,7 @@ export const products = pgTable("products", {
   name: varchar("name", { length: 150 }).notNull(),
   description: text("description"),
   category: categoryEnum("category").notNull(),
-  priceKobo: integer("price_kobo").notNull(),
+  priceCents: integer("price_cents").notNull(),
   imagePath: varchar("image_path", { length: 500 }),
   isAvailable: boolean("is_available").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -70,7 +70,7 @@ export const orders = pgTable("orders", {
   deliveryCity: varchar("delivery_city", { length: 100 }).notNull(),
   deliveryState: varchar("delivery_state", { length: 100 }).notNull(),
   deliveryNotes: text("delivery_notes"),
-  totalKobo: integer("total_kobo").notNull(),
+  totalCents: integer("total_cents").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -86,7 +86,7 @@ export const orderItems = pgTable("order_items", {
   productNameSnapshot: varchar("product_name_snapshot", {
     length: 150,
   }).notNull(),
-  unitPriceKoboSnapshot: integer("unit_price_kobo_snapshot").notNull(),
+  unitPriceCentsSnapshot: integer("unit_price_cents_snapshot").notNull(),
   quantity: integer("quantity").notNull(),
 });
 

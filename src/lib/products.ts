@@ -10,16 +10,25 @@ export async function getAvailableProducts(category?: Category) {
     conditions.push(eq(products.category, category));
   }
 
-  return db
+  const availableProducts = await db
     .select({
       id: products.id,
       name: products.name,
       description: products.description,
       category: products.category,
-      priceKobo: products.priceKobo,
+      priceCents: products.priceCents,
       imagePath: products.imagePath,
     })
     .from(products)
     .where(and(...conditions))
     .orderBy(asc(products.name));
+
+  return availableProducts.map((product) => ({
+    ...product,
+    imagePath:
+      product.category === "SWEET_TEA" &&
+      product.imagePath?.startsWith("/images/products/")
+        ? product.imagePath.replace(/\.png$/i, ".jpg")
+        : product.imagePath,
+  }));
 }

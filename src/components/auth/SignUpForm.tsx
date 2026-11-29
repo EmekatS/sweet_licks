@@ -60,7 +60,6 @@ export function SignUpForm() {
       }
 
       router.push(getPostAuthPath());
-      router.refresh();
     } catch {
       setError(
         "We could not reach the bakery. Check your connection and try again.",
