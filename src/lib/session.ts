@@ -14,10 +14,11 @@ export async function createSession(
 ): Promise<void> {
   const token = await signToken({ userId, role });
   const cookieStore = await cookies();
+  const secure = process.env.NODE_ENV === "production";
 
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
-    secure: true,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
@@ -26,10 +27,11 @@ export async function createSession(
 
 export async function destroySession(): Promise<void> {
   const cookieStore = await cookies();
+  const secure = process.env.NODE_ENV === "production";
 
   cookieStore.set(SESSION_COOKIE, "", {
     httpOnly: true,
-    secure: true,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: 0,

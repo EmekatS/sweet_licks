@@ -5,8 +5,6 @@ import { useState, type FormEvent } from "react";
 import { buttonClassName } from "@/components/ui/Button";
 import { MailIcon } from "@/components/ui/icons";
 
-const SUPPORT_EMAIL = "care@sweetlicks.com";
-
 export function ContactUs({
   defaultName,
   defaultEmail,
@@ -145,16 +143,6 @@ export function ContactUs({
         </form>
 
         <aside className="flex flex-col gap-6 lg:col-span-5">
-          <article className="flex flex-col gap-5 rounded-xl border border-outline/50 bg-surface-card p-6 shadow-sm">
-            <h2 className="text-headline-sm text-on-surface">Bakery Support Desk</h2>
-            <div className="flex flex-col gap-4">
-              <div><span className="block text-label-sm text-on-surface">Support Hours</span><span className="text-body-sm text-on-surface-muted">Daily, 7:00 AM – 7:00 PM</span></div>
-              <div><span className="block text-label-sm text-on-surface">Phone Line</span><a href="tel:+15125550148" className="text-body-sm text-on-surface-muted tabular-nums hover:text-deep-pink">(512) 555-0148</a></div>
-              <div><span className="block text-label-sm text-on-surface">Email</span><a href={`mailto:${SUPPORT_EMAIL}`} className="text-body-sm text-on-surface-muted hover:text-deep-pink">{SUPPORT_EMAIL}</a></div>
-              <div><span className="block text-label-sm text-on-surface">Austin Kitchen</span><span className="text-body-sm text-on-surface-muted">814 Peach Blossom Way, Austin, TX</span></div>
-            </div>
-          </article>
-
           <article className="flex flex-col gap-4 rounded-xl border border-outline/50 bg-surface-card p-6 shadow-sm">
             <h2 className="text-title-md text-on-surface">Quick Answers</h2>
             <div className="flex flex-col gap-3">
